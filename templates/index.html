@@ -1,0 +1,317 @@
+<!-- templates/index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <h2>📚 Library</h2>
+
+    <ul>
+        <li><a href="#"><i class="fa fa-home"></i> Dashboard</a></li>
+        <li><a href="#"><i class="fa fa-book"></i> Books</a></li>
+        <li><a href="#"><i class="fa fa-chart-line"></i> Analytics</a></li>
+    </ul>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main-content">
+
+    <!-- Navbar -->
+
+    <div class="navbar">
+
+        <h1>Library Dashboard</h1>
+
+        <div class="nav-right">
+
+            <button id="darkModeBtn">
+                🌙 Dark Mode
+            </button>
+
+            <a href="/logout" class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Cards -->
+
+    <div class="cards">
+
+        <div class="card">
+            <i class="fa fa-book"></i>
+            <h2>{{ total_books }}</h2>
+            <p>Total Books</p>
+        </div>
+
+        <div class="card">
+            <i class="fa fa-user"></i>
+            <h2>250</h2>
+            <p>Students</p>
+        </div>
+
+        <div class="card">
+            <i class="fa fa-check-circle"></i>
+            <h2>120</h2>
+            <p>Issued Books</p>
+        </div>
+
+    </div>
+
+    <!-- Search -->
+
+    <div class="search-box">
+
+        <form method="GET">
+
+            <input type="text"
+            name="search"
+            placeholder="Search books...">
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Flash -->
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+
+        {% for message in messages %}
+
+        <div class="flash-message">
+            {{ message }}
+        </div>
+
+        {% endfor %}
+
+    {% endif %}
+    {% endwith %}
+
+    <!-- Add Book -->
+
+    <div class="form-container">
+
+        <form action="/add" method="POST">
+
+            <input type="text"
+            name="title"
+            placeholder="Book Title"
+            required>
+
+            <input type="text"
+            name="author"
+            placeholder="Author Name"
+            required>
+
+            <button type="submit">
+                Add Book
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Issue Book -->
+
+    <div class="form-container">
+
+        <h2>Issue Book</h2>
+
+        <form action="/issue" method="POST">
+
+            <input type="text"
+            name="student_name"
+            placeholder="Student Name"
+            required>
+
+            <input type="text"
+            name="book_title"
+            placeholder="Book Title"
+            required>
+
+            <input type="date"
+            name="issue_date"
+            required>
+
+            <input type="date"
+            name="due_date"
+            required>
+
+            <button type="submit">
+                Issue Book
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Books Table -->
+
+    <div class="table-container">
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for book in books %}
+
+            <tr>
+
+                <td>{{ book[0] }}</td>
+
+                <td>
+
+                    <form action="/edit/{{ book[0] }}"
+                    method="POST">
+
+                    <input type="text"
+                    name="title"
+                    value="{{ book[1] }}">
+
+                </td>
+
+                <td>
+
+                    <input type="text"
+                    name="author"
+                    value="{{ book[2] }}">
+
+                </td>
+
+                <td>
+
+                    {% if book[3] == 'Available' %}
+
+                        <span class="available">
+                            Available
+                        </span>
+
+                    {% else %}
+
+                        <span class="issued">
+                            Issued
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    <button class="edit-btn">
+                        Update
+                    </button>
+
+                    </form>
+
+                    <a href="/delete/{{ book[0] }}"
+                    class="delete-btn">
+                        Delete
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Issued Books -->
+
+    <div class="table-container">
+
+        <h2>Issued Books</h2>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Book</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Fine</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for issue in issued_books %}
+
+            <tr>
+
+                <td>{{ issue[0] }}</td>
+                <td>{{ issue[1] }}</td>
+                <td>{{ issue[2] }}</td>
+                <td>{{ issue[3] }}</td>
+                <td>{{ issue[4] }}</td>
+                <td>₹{{ issue[5] }}</td>
+                <td>{{ issue[6] }}</td>
+
+                <td>
+
+                    <a href="/return/{{ issue[0] }}"
+                    class="return-btn">
+
+                        Return
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- Chart -->
+
+    <div class="chart-container">
+
+        <canvas id="libraryChart"></canvas>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
